@@ -474,7 +474,9 @@ footer.site .terms{max-width:860px;margin:14px auto 0;text-align:center;font-siz
     requestAnimationFrame(frame);
   }
 
-  var LS_KEY='ptHolidaySpin2026';
+  var TEST_SPIN=false;
+  try{ TEST_SPIN=new URLSearchParams(window.location.search).get('test')==='spin'; }catch(e){}
+  var LS_KEY=TEST_SPIN ? 'ptHolidaySpin2026test' : 'ptHolidaySpin2026';
   function denverParts(){
     var parts={};
     var fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -492,7 +494,7 @@ footer.site .terms{max-width:860px;margin:14px auto 0;text-align:center;font-siz
   var key=now.y*10000+now.m*100+now.d;
   var mins=now.hour*60+now.min;
   var saved=null;
-  try{ saved=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
+  if(!TEST_SPIN){ try{ saved=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){} }
   var spunToday = saved && saved.date===dateStr(now) && typeof saved.idx==='number' && PRIZES[saved.idx];
 
   if(spunToday && mins>=690 && mins<870){
@@ -501,17 +503,17 @@ footer.site .terms{max-width:860px;margin:14px auto 0;text-align:center;font-siz
   } else if(spunToday && mins>=870){
     spinBtn.style.display='none';
     statusEl.textContent="Today's Holiday Lunch Spin offer ended at 2:30 PM.";
-  } else if(key<20261221){
+  } else if(key<20261221 && !TEST_SPIN){
     spinBtn.style.display='none';
     statusEl.textContent='The Holiday Lunch Spin starts Monday, Dec 21 at 11:30 AM';
-  } else if(key>20261230){
+  } else if(key>20261230 && !TEST_SPIN){
     spinBtn.style.display='none';
     statusEl.textContent='This promotion has ended.';
-  } else if(mins<690 || mins>=870){
+  } else if((mins<690 || mins>=870) && !TEST_SPIN){
     spinBtn.style.display='none';
     statusEl.textContent="Today's spin window is 11:30 AM–2:30 PM — come back then";
   } else {
-    statusEl.textContent='Tap SPIN — your offer is good today until 2:30 PM.';
+    statusEl.textContent=TEST_SPIN ? 'TEST MODE — spin as often as you like. Guests without this link still see the Dec 21 start.' : 'Tap SPIN — your offer is good today until 2:30 PM.';
     spinBtn.addEventListener('click', spin);
   }
 })();
